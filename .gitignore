@@ -1,0 +1,7 @@
+# 每次自動產生，不用上傳
+site/
+output/
+__pycache__/
+*.pyc
+# 備份檔
+*.bak_*
