@@ -24,6 +24,7 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
+import charts
 import lookup as L
 
 SITE_DIR = L.SHARED_DIR / "site"
@@ -168,6 +169,12 @@ def player_page(p: dict[str, Any], teams: dict[int, Any], players: dict[int, Any
         team_line += f'<span class="aff">小聯盟：{e(p["affiliate"]["name"])}</span>'
 
     sections = []
+    chart_color = charts.mark_color(team["color"] if team else None)
+
+    def chart_block(role: str) -> str:
+        figs = charts.radar_chart(p[role][-1], role, chart_color) + charts.trend_charts(p[role], role, chart_color)
+        return f'<h3>數據圖表</h3><div class="charts">{figs}</div>'
+
     ch, cp = p.get("careerHitting") or {}, p.get("careerPitching") or {}
     show_hit = bool(p.get("hitting")) and (not p.get("isPitcher") or p.get("isTwoWay"))
     show_pit = bool(p.get("pitching")) and (p.get("isPitcher") or p.get("isTwoWay"))
@@ -176,6 +183,7 @@ def player_page(p: dict[str, Any], teams: dict[int, Any], players: dict[int, Any
         sections.append(f"""<section><h2>打擊成績</h2>
 <h3>{last['season']} 球季</h3>{tiles([('打擊率', last.get('avg')), ('全壘打', last.get('homeRuns')), ('打點', last.get('rbi')), ('盜壘', last.get('stolenBases')), ('OPS', last.get('ops'))])}
 <h3>生涯</h3>{tiles([('打擊率', ch.get('avg')), ('安打', ch.get('hits')), ('全壘打', ch.get('homeRuns')), ('打點', ch.get('rbi')), ('OPS', ch.get('ops'))])}
+{chart_block('hitting')}
 <h3>逐年成績（例行賽）</h3>{table(p['hitting'], HIT_COLS, ch)}
 {('<h3>季後賽</h3>' + table(p['postHitting'], HIT_COLS, p.get('postCareerHitting'))) if p.get('postHitting') else ''}
 </section>""")
@@ -184,6 +192,7 @@ def player_page(p: dict[str, Any], teams: dict[int, Any], players: dict[int, Any
         sections.append(f"""<section><h2>投球成績</h2>
 <h3>{last['season']} 球季</h3>{tiles([('防禦率', last.get('era')), ('勝-敗', f"{last.get('wins')}-{last.get('losses')}"), ('三振', last.get('strikeOuts')), ('局數', last.get('ip')), ('WHIP', last.get('whip'))])}
 <h3>生涯</h3>{tiles([('防禦率', cp.get('era')), ('勝-敗', f"{cp.get('wins')}-{cp.get('losses')}" if cp else ''), ('三振', cp.get('strikeOuts')), ('救援', cp.get('saves')), ('WHIP', cp.get('whip'))])}
+{chart_block('pitching')}
 <h3>逐年成績（例行賽）</h3>{table(p['pitching'], PIT_COLS, cp)}
 {('<h3>季後賽</h3>' + table(p['postPitching'], PIT_COLS, p.get('postCareerPitching'))) if p.get('postPitching') else ''}
 </section>""")
@@ -338,8 +347,11 @@ def build(open_browser: bool = False) -> Path:
 <section class="intro"><h1>台將專區</h1><p>目前在美國職棒體系的台灣球員，共 {tw_count} 人，依層級排列。</p></section>
 <div class="levels">{tw_html}</div>""", "", "taiwan"), encoding="utf-8")
 
+    wins = charts.wins_chart(teams, "")  # 有 fetch_teams 的戰績才會畫
+    wins_html = f"<section><h2>勝場排行</h2>{wins}</section>" if wins else ""
     (SITE_DIR / "teams.html").write_text(page("球隊", f"""
-<section class="intro"><h1>30 隊</h1><p>點選球隊看戰績與球員名單。</p></section>{division_grid(teams, '')}""", "", "teams"), encoding="utf-8")
+<section class="intro"><h1>30 隊</h1><p>點選球隊看戰績與球員名單。</p></section>{division_grid(teams, '')}
+{wins_html}""", "", "teams"), encoding="utf-8")
 
     tw_players = [p for p in players.values() if p.get("isTaiwanese")]
     featured = sorted((p for p in players.values() if p.get("hasZhName") and not p.get("isTaiwanese")),

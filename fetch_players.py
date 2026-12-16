@@ -30,9 +30,9 @@ TIMEOUT = 15       # 單次請求最多等幾秒
 RETRIES = 3        # 逾時或連線失敗時重試幾次
 
 HITTING_FIELDS = {"gamesPlayed": "g", "avg": "avg", "homeRuns": "homeRuns", "rbi": "rbi", "stolenBases": "stolenBases",
-                  "hits": "hits", "runs": "runs", "obp": "obp", "slg": "slg", "ops": "ops"}
+                  "hits": "hits", "runs": "runs", "obp": "obp", "slg": "slg", "ops": "ops", "baseOnBalls": "bb"}
 PITCHING_FIELDS = {"gamesPlayed": "g", "gamesStarted": "gs", "wins": "wins", "losses": "losses", "saves": "saves", "era": "era",
-                   "inningsPitched": "ip", "strikeOuts": "strikeOuts", "whip": "whip"}
+                   "inningsPitched": "ip", "strikeOuts": "strikeOuts", "whip": "whip", "strikeoutsPer9Inn": "k9"}
 
 
 class FetchError(Exception):
