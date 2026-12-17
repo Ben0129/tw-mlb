@@ -1,31 +1,31 @@
-﻿team_id,縮寫,英文全名,英文隊名,中文名,聯盟,分區,主色,logo檔名,別名
-109,ARI,Arizona Diamondbacks,Diamondbacks,響尾蛇,國聯,西區,#A71930,ArizonaDiamondbacks.png,
-144,ATL,Atlanta Braves,Braves,勇士,國聯,東區,#CE1141,AtlantaBraves.png,
-110,BAL,Baltimore Orioles,Orioles,金鶯,美聯,東區,#DF4601,BaltimoreOrioles.png,
-111,BOS,Boston Red Sox,Red Sox,紅襪,美聯,東區,#BD3039,BostonRedSox.png,
-112,CHC,Chicago Cubs,Cubs,小熊,國聯,中區,#0E3386,ChicagoCubs.png,
-145,CWS,Chicago White Sox,White Sox,白襪,美聯,中區,#27251F,ChicagoWhiteSox.png,
-113,CIN,Cincinnati Reds,Reds,紅人,國聯,中區,#C6011F,CincinnatiReds.png,
-114,CLE,Cleveland Guardians,Guardians,守護者,美聯,中區,#00385D,ClevelandGuardians.png,
-115,COL,Colorado Rockies,Rockies,洛磯,國聯,西區,#33006F,ColoradoRockies.png,
-116,DET,Detroit Tigers,Tigers,老虎,美聯,中區,#0C2340,DetroitTigers.png,
-117,HOU,Houston Astros,Astros,太空人,美聯,西區,#002D62,HoustonAstros.png,
-118,KC,Kansas City Royals,Royals,皇家,美聯,中區,#004687,KansasCityRoyals.png,
-108,LAA,Los Angeles Angels,Angels,天使,美聯,西區,#BA0021,LosAngelesAngels.png,
-119,LAD,Los Angeles Dodgers,Dodgers,道奇,國聯,西區,#005A9C,LosAngelesDodgers.png,
-146,MIA,Miami Marlins,Marlins,馬林魚,國聯,東區,#00A3E0,MiamiMarlins.png,
-158,MIL,Milwaukee Brewers,Brewers,釀酒人,國聯,中區,#12284B,MilwaukeeBrewers.png,
-142,MIN,Minnesota Twins,Twins,雙城,美聯,中區,#002B5C,MinnesotaTwins.png,
-121,NYM,New York Mets,Mets,大都會,國聯,東區,#002D72,NewYorkMets.png,
-147,NYY,New York Yankees,Yankees,洋基,美聯,東區,#0C2340,NewYorkYankees.png,
-133,ATH,Athletics,Athletics,運動家,美聯,西區,#003831,OaklandAthletics.png,
-143,PHI,Philadelphia Phillies,Phillies,費城人,國聯,東區,#E81828,PhiladelphiaPhillies.png,費城
-134,PIT,Pittsburgh Pirates,Pirates,海盜,國聯,中區,#FDB827,PittsburghPirates.png,
-135,SD,San Diego Padres,Padres,教士,國聯,西區,#2F241D,SanDiegoPadres.png,
-137,SF,San Francisco Giants,Giants,巨人,國聯,西區,#FD5A1E,SanFranciscoGiants.png,
-136,SEA,Seattle Mariners,Mariners,水手,美聯,西區,#0C2C56,SeattleMariners.png,
-138,STL,St. Louis Cardinals,Cardinals,紅雀,國聯,中區,#C41E3A,St.LouisCardinals.png,
-139,TB,Tampa Bay Rays,Rays,光芒,美聯,東區,#092C5C,TampaBayRays.png,
-140,TEX,Texas Rangers,Rangers,遊騎兵,美聯,西區,#003278,TexasRangers.png,
-141,TOR,Toronto Blue Jays,Blue Jays,藍鳥,美聯,東區,#134A8E,TorontoBlueJays.png,
-120,WSH,Washington Nationals,Nationals,國民,國聯,東區,#AB0003,WashingtonNationals.png,
+﻿team_id,縮寫,英文全名,英文隊名,中文名,聯盟,分區,主色,logo檔名,別名,主場城市,緯度,經度
+109,ARI,Arizona Diamondbacks,Diamondbacks,響尾蛇,國聯,西區,#A71930,ArizonaDiamondbacks.png,,鳳凰城,33.4455,-112.0667
+144,ATL,Atlanta Braves,Braves,勇士,國聯,東區,#CE1141,AtlantaBraves.png,,亞特蘭大,33.8908,-84.4678
+110,BAL,Baltimore Orioles,Orioles,金鶯,美聯,東區,#DF4601,BaltimoreOrioles.png,,巴爾的摩,39.284,-76.6217
+111,BOS,Boston Red Sox,Red Sox,紅襪,美聯,東區,#BD3039,BostonRedSox.png,,波士頓,42.3467,-71.0972
+112,CHC,Chicago Cubs,Cubs,小熊,國聯,中區,#0E3386,ChicagoCubs.png,,芝加哥,41.9484,-87.6553
+145,CWS,Chicago White Sox,White Sox,白襪,美聯,中區,#27251F,ChicagoWhiteSox.png,,芝加哥,41.8299,-87.6338
+113,CIN,Cincinnati Reds,Reds,紅人,國聯,中區,#C6011F,CincinnatiReds.png,,辛辛那提,39.0975,-84.5066
+114,CLE,Cleveland Guardians,Guardians,守護者,美聯,中區,#00385D,ClevelandGuardians.png,,克里夫蘭,41.4962,-81.6852
+115,COL,Colorado Rockies,Rockies,洛磯,國聯,西區,#33006F,ColoradoRockies.png,,丹佛,39.7559,-104.9942
+116,DET,Detroit Tigers,Tigers,老虎,美聯,中區,#0C2340,DetroitTigers.png,,底特律,42.339,-83.0485
+117,HOU,Houston Astros,Astros,太空人,美聯,西區,#002D62,HoustonAstros.png,,休士頓,29.7573,-95.3555
+118,KC,Kansas City Royals,Royals,皇家,美聯,中區,#004687,KansasCityRoyals.png,,堪薩斯市,39.0517,-94.4803
+108,LAA,Los Angeles Angels,Angels,天使,美聯,西區,#BA0021,LosAngelesAngels.png,,安那罕,33.8003,-117.8827
+119,LAD,Los Angeles Dodgers,Dodgers,道奇,國聯,西區,#005A9C,LosAngelesDodgers.png,,洛杉磯,34.0739,-118.24
+146,MIA,Miami Marlins,Marlins,馬林魚,國聯,東區,#00A3E0,MiamiMarlins.png,,邁阿密,25.7781,-80.2196
+158,MIL,Milwaukee Brewers,Brewers,釀酒人,國聯,中區,#12284B,MilwaukeeBrewers.png,,密爾瓦基,43.028,-87.9712
+142,MIN,Minnesota Twins,Twins,雙城,美聯,中區,#002B5C,MinnesotaTwins.png,,明尼亞波利斯,44.9817,-93.2776
+121,NYM,New York Mets,Mets,大都會,國聯,東區,#002D72,NewYorkMets.png,,紐約,40.7571,-73.8458
+147,NYY,New York Yankees,Yankees,洋基,美聯,東區,#0C2340,NewYorkYankees.png,,紐約,40.8296,-73.9262
+133,ATH,Athletics,Athletics,運動家,美聯,西區,#003831,OaklandAthletics.png,,沙加緬度,38.5804,-121.5133
+143,PHI,Philadelphia Phillies,Phillies,費城人,國聯,東區,#E81828,PhiladelphiaPhillies.png,費城,費城,39.9061,-75.1665
+134,PIT,Pittsburgh Pirates,Pirates,海盜,國聯,中區,#FDB827,PittsburghPirates.png,,匹茲堡,40.4469,-80.0057
+135,SD,San Diego Padres,Padres,教士,國聯,西區,#2F241D,SanDiegoPadres.png,,聖地牙哥,32.7073,-117.1566
+137,SF,San Francisco Giants,Giants,巨人,國聯,西區,#FD5A1E,SanFranciscoGiants.png,,舊金山,37.7786,-122.3893
+136,SEA,Seattle Mariners,Mariners,水手,美聯,西區,#0C2C56,SeattleMariners.png,,西雅圖,47.5914,-122.3325
+138,STL,St. Louis Cardinals,Cardinals,紅雀,國聯,中區,#C41E3A,St.LouisCardinals.png,,聖路易,38.6226,-90.1928
+139,TB,Tampa Bay Rays,Rays,光芒,美聯,東區,#092C5C,TampaBayRays.png,,聖彼得堡,27.7682,-82.6534
+140,TEX,Texas Rangers,Rangers,遊騎兵,美聯,西區,#003278,TexasRangers.png,,阿靈頓,32.7473,-97.0847
+141,TOR,Toronto Blue Jays,Blue Jays,藍鳥,美聯,東區,#134A8E,TorontoBlueJays.png,,多倫多,43.6414,-79.3894
+120,WSH,Washington Nationals,Nationals,國民,國聯,東區,#AB0003,WashingtonNationals.png,,華盛頓,38.873,-77.0074

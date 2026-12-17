@@ -26,6 +26,7 @@ from typing import Any
 
 import charts
 import lookup as L
+import team_map
 
 SITE_DIR = L.SHARED_DIR / "site"
 ASSETS_SRC = L.SHARED_DIR / "site_assets"
@@ -350,7 +351,7 @@ def build(open_browser: bool = False) -> Path:
     wins = charts.wins_chart(teams, "")  # 有 fetch_teams 的戰績才會畫
     wins_html = f"<section><h2>勝場排行</h2>{wins}</section>" if wins else ""
     (SITE_DIR / "teams.html").write_text(page("球隊", f"""
-<section class="intro"><h1>30 隊</h1><p>點選球隊看戰績與球員名單。</p></section>{division_grid(teams, '')}
+<section class="intro"><h1>30 隊</h1><p>點選球隊看戰績與球員名單。</p></section>{team_map.team_map(teams, '')}{division_grid(teams, '')}
 {wins_html}""", "", "teams"), encoding="utf-8")
 
     tw_players = [p for p in players.values() if p.get("isTaiwanese")]
