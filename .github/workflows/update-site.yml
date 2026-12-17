@@ -33,6 +33,9 @@ jobs:
       - name: 抓球隊資料
         run: python fetch_teams.py
         continue-on-error: true
+      - name: 抓個人成績排行榜
+        run: python fetch_leaders.py
+        continue-on-error: true
       - name: 產生網站
         run: python build_site.py
       - uses: actions/upload-pages-artifact@v3

@@ -97,7 +97,7 @@ def page(title: str, body: str, root: str, active: str = "") -> str:
 <header class="top">
   <div class="wrap top-inner">
     <a class="brand" href="{root}index.html"><span class="brand-mark">⚾</span>{e(CONFIG['siteName'])}</a>
-    <nav>{nav('index.html', '首頁', 'home')}{nav('taiwan.html', '台將專區', 'taiwan')}{nav('teams.html', '球隊', 'teams')}</nav>
+    <nav>{nav('index.html', '首頁', 'home')}{nav('taiwan.html', '台將專區', 'taiwan')}{nav('players.html', '球員', 'players')}{nav('teams.html', '球隊', 'teams')}{nav('leaders.html', '排行榜', 'leaders') if (L.OUTPUT_DIR / 'leaders.json').exists() else ''}</nav>
     <div class="search">
       <input id="q" type="search" placeholder="搜尋球員或球隊（中英文皆可）" autocomplete="off">
       <ul id="results" hidden></ul>
@@ -328,6 +328,139 @@ def taiwan_list(players: dict[int, Any], candidates: dict[int, Any], root: str) 
     return "".join(html), len(tw_ids)
 
 
+# ---------- 球員總覽（依守備身份分類） ----------
+
+ROLE_ORDER = [("hit", "打者"), ("sp", "先發投手"), ("rp", "後援投手"), ("two", "二刀流"), ("none", "尚無大聯盟紀錄")]
+
+
+def _f(value: Any) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def player_role(p: dict[str, Any]) -> str:
+    """打者／先發投手／後援投手／二刀流；沒有大聯盟成績的另外一組。先發、後援依最近一季先發場次是否過半判斷。"""
+    if p.get("isTwoWay") and (p.get("hitting") or p.get("pitching")):
+        return "two"
+    if p.get("isPitcher"):
+        if not p.get("pitching"):
+            return "none"
+        last = p["pitching"][-1]
+        g, gs = _f(last.get("g")) or 0, _f(last.get("gs")) or 0
+        return "sp" if g and gs / g >= 0.5 else "rp"
+    return "hit" if p.get("hitting") else "none"
+
+
+def _cell(value: Any, sort: Any = None) -> str:
+    """數字欄：data-v 給排序用（空值排最後）。"""
+    v = _f(value) if sort is None else sort
+    return f'<td data-v="{"" if v is None else v}">{e(value if value not in (None, "") else "—")}</td>'
+
+
+def _name_cell(p: dict[str, Any], root: str) -> str:
+    tw = ' <span class="tw">台將</span>' if p.get("isTaiwanese") else ""
+    en = f'<small>{e(p["en"])}</small>' if p["zh"] != p["en"] else ""
+    return f'<td class="pname" data-v="{e(p["en"])}"><a href="{root}players/{p["id"]}.html">{e(p["zh"])}</a>{tw}{en}</td>'
+
+
+def players_page(players: dict[int, Any], teams: dict[int, Any], candidates: dict[int, Any]) -> str:
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for p in players.values():
+        groups.setdefault(player_role(p), []).append(p)
+
+    def team_cell(p: dict[str, Any]) -> str:
+        t = teams.get(p.get("teamId"))
+        return f'<td data-v="{e(t["abbr"] if t else "")}">{team_badge(t, "", small=True)} {e(p.get("teamZh"))}</td>'
+
+    def hit_row(p):
+        s = p["hitting"][-1]
+        return (f'<tr>{_name_cell(p, "")}{team_cell(p)}<td>{e(p.get("positionZh"))}</td>{_cell(s["season"])}{_cell(s.get("g"))}'
+                f'{_cell(s.get("avg"))}{_cell(s.get("homeRuns"))}{_cell(s.get("rbi"))}{_cell(s.get("stolenBases"))}{_cell(s.get("ops"))}</tr>')
+
+    def pit_row(p):
+        s = p["pitching"][-1]
+        return (f'<tr>{_name_cell(p, "")}{team_cell(p)}{_cell(s["season"])}{_cell(s.get("g"))}{_cell(s.get("gs"))}'
+                f'<td data-v="{_f(s.get("wins")) or 0}">{e(s.get("wins"))}-{e(s.get("losses"))}</td>{_cell(s.get("saves"))}'
+                f'{_cell(s.get("era"))}{_cell(s.get("ip"), charts.ip_to_float(s.get("ip")))}{_cell(s.get("strikeOuts"))}{_cell(s.get("whip"))}</tr>')
+
+    def two_row(p):
+        h = p["hitting"][-1] if p.get("hitting") else {}
+        s = p["pitching"][-1] if p.get("pitching") else {}
+        return (f'<tr>{_name_cell(p, "")}{team_cell(p)}{_cell(h.get("season") or s.get("season"))}{_cell(h.get("avg"))}'
+                f'{_cell(h.get("homeRuns"))}{_cell(h.get("ops"))}{_cell(s.get("era"))}{_cell(s.get("strikeOuts"))}'
+                f'{_cell(s.get("ip"), charts.ip_to_float(s.get("ip")))}</tr>')
+
+    def none_row(p):
+        cand = candidates.get(p["id"], {})
+        org = p.get("teamZh") or cand.get("母隊", "")  # 以每天抓的最新資料為準
+        aff = (p.get("affiliate") or {}).get("name") or cand.get("球隊", "")
+        return f'<tr>{_name_cell(p, "")}<td>{e(org)}</td><td>{e(aff)}</td><td>{e(p.get("positionZh"))}</td></tr>'
+
+    HIT_H = ["球員", "球隊", "守位", "年度", "出賽", "打擊率", "全壘打", "打點", "盜壘", "OPS"]
+    PIT_H = ["球員", "球隊", "年度", "出賽", "先發", "勝-敗", "救援", "防禦率", "局數", "三振", "WHIP"]
+    spec = {  # 角色 → (欄位標題, 產生列, 預設排序欄, 由小到大？)
+        "hit": (HIT_H, hit_row, "OPS", False), "sp": (PIT_H, pit_row, "防禦率", True),
+        "rp": (PIT_H, pit_row, "防禦率", True),
+        "two": (["球員", "球隊", "年度", "打擊率", "全壘打", "OPS", "防禦率", "三振", "局數"], two_row, "OPS", False),
+        "none": (["球員", "母隊", "所屬小聯盟球隊", "守位"], none_row, "", False),
+    }
+    tabs = ['<button type="button" data-tab="all" class="on">全部</button>']
+    sections = []
+    for key, label in ROLE_ORDER:
+        rows = groups.get(key, [])
+        if not rows:
+            continue
+        heads, make_row, default, asc = spec[key]
+        tabs.append(f'<button type="button" data-tab="{key}">{label}<em>{len(rows)}</em></button>')
+        ths = "".join(f'<th{" data-default=" + ("asc" if asc else "desc") if h == default else ""}>{h}</th>' for h in heads)
+        note = "<p class='muted small'>小聯盟成績之後會加入。</p>" if key == "none" else ""
+        sections.append(f'<section class="role" data-role="{key}"><h2>{label}<em class="cnt">{len(rows)} 人</em></h2>{note}'
+                        f'<div class="tbl"><table class="sortable plist"><thead><tr>{ths}</tr></thead>'
+                        f'<tbody>{"".join(make_row(p) for p in sorted(rows, key=lambda p: p["en"]))}</tbody></table></div></section>')
+    return f"""
+<section class="intro"><h1>球員</h1><p>本站收錄 {len(players)} 位球員，依守備身份分類，顯示最近一季成績。點欄位標題可以排序；先發、後援依最近一季先發場次是否過半判斷。</p></section>
+<div class="tabs" role="group" aria-label="球員分類">{''.join(tabs)}</div>
+{''.join(sections)}
+<script src="assets/tables.js" defer></script>"""
+
+
+# ---------- 個人成績排行榜 ----------
+
+def leaders_page(players: dict[int, Any], teams: dict[int, Any]) -> str | None:
+    path = L.OUTPUT_DIR / "leaders.json"
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    from fetch_leaders import CATEGORIES  # 項目名稱與順序只在一處維護
+
+    def board(key: str, label: str, rows: list[dict[str, Any]]) -> str:
+        items = []
+        for r in rows:
+            name = player_link(r["id"], r["zh"], "", players)
+            tw = ' <span class="tw">台將</span>' if r.get("isTaiwanese") else ""
+            en = f'<small>{e(r["en"])}</small>' if r.get("hasZhName") else ""
+            items.append(f'<li{" class=lead1" if r["rank"] == 1 else ""}><b class="rk">{e(r["rank"])}</b>'
+                         f'<span class="who">{name}{tw}{en}</span>{team_badge(teams.get(r.get("teamId")), "", small=True)}'
+                         f'<span class="v">{e(r["value"])}</span></li>')
+        return f'<div class="board"><h3>{e(label)}</h3><ol>{"".join(items) or "<li class=muted>尚無資料</li>"}</ol></div>'
+
+    tabs, scopes = [], []
+    for i, (key, scope) in enumerate(data["scopes"].items()):
+        tabs.append(f'<button type="button" data-tab="{key}"{" class=on" if i == 0 else ""}>{e(scope["name"])}</button>')
+        blocks = "".join(
+            f'<h2>{"打擊" if group == "hitting" else "投球"}</h2><div class="boards">'
+            + "".join(board(cat, label, scope.get(group, {}).get(cat, [])) for cat, label in cats.items()) + "</div>"
+            for group, cats in CATEGORIES.items())
+        scopes.append(f'<section class="role" data-role="{key}"><p class="scope-name">{e(scope["name"])}</p>{blocks}</section>')
+    return f"""
+<section class="intro"><h1>個人成績排行榜</h1><p>{data['season']} 球季例行賽前 10 名（並列會一起列出）。打擊率、OPS、防禦率、WHIP 只列規定打席或規定局數以上的球員。資料來源 MLB Stats API，更新於 {e(data['updatedAt'])}。</p></section>
+<div class="tabs single" role="group" aria-label="排行範圍">{''.join(tabs)}</div>
+{''.join(scopes)}
+<script src="assets/tables.js" defer></script>"""
+
+
 def build(open_browser: bool = False) -> Path:
     players, teams, candidates = load_players(), load_teams(), load_candidates()
     if not players:  # 避免用空資料蓋掉線上網站
@@ -347,6 +480,11 @@ def build(open_browser: bool = False) -> Path:
     (SITE_DIR / "taiwan.html").write_text(page("台將專區", f"""
 <section class="intro"><h1>台將專區</h1><p>目前在美國職棒體系的台灣球員，共 {tw_count} 人，依層級排列。</p></section>
 <div class="levels">{tw_html}</div>""", "", "taiwan"), encoding="utf-8")
+
+    (SITE_DIR / "players.html").write_text(page("球員", players_page(players, teams, candidates), "", "players"), encoding="utf-8")
+    leaders = leaders_page(players, teams)  # 有 fetch_leaders 的資料才會產生
+    if leaders:
+        (SITE_DIR / "leaders.html").write_text(page("排行榜", leaders, "", "leaders"), encoding="utf-8")
 
     wins = charts.wins_chart(teams, "")  # 有 fetch_teams 的戰績才會畫
     wins_html = f"<section><h2>勝場排行</h2>{wins}</section>" if wins else ""
