@@ -28,6 +28,8 @@ INDEX_PATH = L.OUTPUT_DIR / "index.json"
 REQUEST_GAP = 0.3  # 每次請求間隔（秒），避免打太快
 TIMEOUT = 15       # 單次請求最多等幾秒
 RETRIES = 3        # 逾時或連線失敗時重試幾次
+# 誠實標明是哪個工具在抓資料（不偽裝成瀏覽器）；所有抓取程式都經過 get_json，只要改這裡
+USER_AGENT = "tw-mlb-site/1.0 (non-commercial fan site; daily stats update; Python urllib)"
 
 HITTING_FIELDS = {"gamesPlayed": "g", "avg": "avg", "homeRuns": "homeRuns", "rbi": "rbi", "stolenBases": "stolenBases",
                   "hits": "hits", "runs": "runs", "obp": "obp", "slg": "slg", "ops": "ops", "baseOnBalls": "bb"}
@@ -45,7 +47,7 @@ def get_json(url: str) -> dict[str, Any]:
     for attempt in range(1, RETRIES + 1):
         time.sleep(REQUEST_GAP if attempt == 1 else 2 * attempt)
         try:
-            with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=TIMEOUT) as response:
+            with urlopen(Request(url, headers={"User-Agent": USER_AGENT}), timeout=TIMEOUT) as response:
                 return json.load(response)
         except (OSError, ValueError) as exc:  # TimeoutError、連線錯誤、JSON 不完整都算
             last_error = exc
