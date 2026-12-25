@@ -26,6 +26,7 @@ from typing import Any
 
 import charts
 import lookup as L
+import studio_export
 import team_map
 
 SITE_DIR = L.SHARED_DIR / "site"
@@ -514,6 +515,9 @@ def build(open_browser: bool = False) -> Path:
                 "sub": f"{t['subLeague']}{t['division']}"} for t in teams.values()]
     (SITE_DIR / "search.json").write_text(json.dumps(search, ensure_ascii=False), encoding="utf-8")
     (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8")
+    studio = studio_export.export(players, SITE_DIR)  # 給 MLB 影片製作站讀的資料庫
+    if studio:
+        print(studio)
 
     print(f"網站已產生：{len(players)} 位球員頁、{len(teams)} 個球隊頁 → {SITE_DIR}")
     if open_browser:

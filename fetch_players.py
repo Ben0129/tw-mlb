@@ -32,9 +32,15 @@ RETRIES = 3        # 逾時或連線失敗時重試幾次
 USER_AGENT = "tw-mlb-site/1.0 (non-commercial fan site; daily stats update; Python urllib)"
 
 HITTING_FIELDS = {"gamesPlayed": "g", "avg": "avg", "homeRuns": "homeRuns", "rbi": "rbi", "stolenBases": "stolenBases",
-                  "hits": "hits", "runs": "runs", "obp": "obp", "slg": "slg", "ops": "ops", "baseOnBalls": "bb"}
+                  "hits": "hits", "runs": "runs", "obp": "obp", "slg": "slg", "ops": "ops", "baseOnBalls": "bb",
+                  # 以下只給影片製作站用
+                  "plateAppearances": "pa", "atBats": "ab", "doubles": "doubles", "triples": "triples",
+                  "totalBases": "tb", "strikeOuts": "so", "babip": "babip"}
 PITCHING_FIELDS = {"gamesPlayed": "g", "gamesStarted": "gs", "wins": "wins", "losses": "losses", "saves": "saves", "era": "era",
-                   "inningsPitched": "ip", "strikeOuts": "strikeOuts", "whip": "whip", "strikeoutsPer9Inn": "k9"}
+                   "inningsPitched": "ip", "strikeOuts": "strikeOuts", "whip": "whip", "strikeoutsPer9Inn": "k9",
+                   # 以下只給影片製作站用
+                   "holds": "holds", "baseOnBalls": "bb", "walksPer9Inn": "bb9", "homeRunsPer9": "hr9",
+                   "strikeoutWalkRatio": "kbb", "avg": "oba"}
 
 
 class FetchError(Exception):

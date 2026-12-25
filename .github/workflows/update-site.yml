@@ -36,6 +36,8 @@ jobs:
       - name: 抓個人成績排行榜
         run: python fetch_leaders.py
         continue-on-error: true
+      - name: 抓全聯盟成績（給影片製作站；失敗就不發布，保留前一版）
+        run: python fetch_league.py
       - name: 產生網站
         run: python build_site.py
       - uses: actions/upload-pages-artifact@v3
