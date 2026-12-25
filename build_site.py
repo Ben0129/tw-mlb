@@ -216,12 +216,17 @@ def player_page(p: dict[str, Any], teams: dict[int, Any], players: dict[int, Any
         tl = "".join(f'<li><time>{t["year"]}</time><span>{e(t["text"])}</span></li>' for t in p["timeline"])
         side.append(f'<section><h2>生涯時間軸</h2><ol class="timeline">{tl}</ol></section>')
 
+    # 有大聯盟成績才放按鈕；studioUrl 留空就不顯示
+    studio = CONFIG.get("studioUrl")
+    make_video = (f'<a class="make-video" href="{e(studio)}?player={p["id"]}" target="_blank" rel="noopener">用這位球員做影片</a>'
+                  if studio and (p.get("hitting") or p.get("pitching")) else "")
     body = f"""
 <section class="hero" style="--tc:{e(color)}">
   <div class="hero-text">
     <p class="crumb">{team_line}</p>
     <h1>{e(p['zh'])} {tw}</h1>
     {sub}
+    {make_video}
   </div>
   <dl class="facts">{fact_html}</dl>
 </section>
